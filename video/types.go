@@ -192,6 +192,11 @@ type Metadata struct {
 	ProcessingTime time.Duration
 	// Notes are free-form server remarks, e.g. "deployment: cluster".
 	Notes []string
+	// Usage carries the estimated cost on a deployment that rents GPU time
+	// by the second (EstimatedCostMicros, CurrencyCode); it is zero on a GPU
+	// of our own. It covers the time the job ran, not a worker's start or
+	// idle time.
+	Usage rootpullersdk.Usage
 }
 
 func metadataFromProto(m *videopb.VideoMetadata) Metadata {
@@ -206,6 +211,7 @@ func metadataFromProto(m *videopb.VideoMetadata) Metadata {
 		HasAudio:       m.GetHasAudio(),
 		ProcessingTime: time.Duration(m.GetProcessingTimeMs()) * time.Millisecond,
 		Notes:          m.GetNotes(),
+		Usage:          protoconv.FromProtoUsage(m.GetUsage()),
 	}
 }
 

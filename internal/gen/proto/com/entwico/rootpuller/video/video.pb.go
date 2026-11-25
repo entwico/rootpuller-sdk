@@ -620,7 +620,13 @@ type VideoMetadata struct {
 	HasAudio         bool  `protobuf:"varint,9,opt,name=has_audio,json=hasAudio,proto3" json:"has_audio,omitempty"`
 	ProcessingTimeMs int64 `protobuf:"varint,10,opt,name=processing_time_ms,json=processingTimeMs,proto3" json:"processing_time_ms,omitempty"`
 	// Free-form server remarks, e.g. "deployment: cluster".
-	Notes         []string `protobuf:"bytes,11,rep,name=notes,proto3" json:"notes,omitempty"`
+	Notes []string `protobuf:"bytes,11,rep,name=notes,proto3" json:"notes,omitempty"`
+	// The cost of the call on a deployment that rents GPU time by the second:
+	// the GPU time the job ran times the deployment's rate, in
+	// estimated_cost_micros and currency_code. Starting a worker and its idle
+	// time afterwards are billed too but belong to no single call. Unset on a
+	// GPU of our own, which has no per-call price. Tokens are always zero.
+	Usage         *common.Usage `protobuf:"bytes,12,opt,name=usage,proto3" json:"usage,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -728,6 +734,13 @@ func (x *VideoMetadata) GetProcessingTimeMs() int64 {
 func (x *VideoMetadata) GetNotes() []string {
 	if x != nil {
 		return x.Notes
+	}
+	return nil
+}
+
+func (x *VideoMetadata) GetUsage() *common.Usage {
+	if x != nil {
+		return x.Usage
 	}
 	return nil
 }
@@ -1046,7 +1059,7 @@ const file_com_entwico_rootpuller_video_video_proto_rawDesc = "" +
 	"\x10STAGE_GENERATING\x10\x02\x12\x11\n" +
 	"\rSTAGE_JOINING\x10\x03\x12\x13\n" +
 	"\x0fSTAGE_UPLOADING\x10\x04\x12\x12\n" +
-	"\x0eSTAGE_SPEAKING\x10\x05\"\xf0\x03\n" +
+	"\x0eSTAGE_SPEAKING\x10\x05\"\xac\x04\n" +
 	"\rVideoMetadata\x12\x14\n" +
 	"\x05model\x18\x01 \x01(\tR\x05model\x12D\n" +
 	"\x04mode\x18\x02 \x01(\x0e20.com.entwico.rootpuller.video.VideoMetadata.ModeR\x04mode\x12\x12\n" +
@@ -1062,7 +1075,8 @@ const file_com_entwico_rootpuller_video_video_proto_rawDesc = "" +
 	"\thas_audio\x18\t \x01(\bR\bhasAudio\x12,\n" +
 	"\x12processing_time_ms\x18\n" +
 	" \x01(\x03R\x10processingTimeMs\x12\x14\n" +
-	"\x05notes\x18\v \x03(\tR\x05notes\"\x7f\n" +
+	"\x05notes\x18\v \x03(\tR\x05notes\x12:\n" +
+	"\x05usage\x18\f \x01(\v2$.com.entwico.rootpuller.common.UsageR\x05usage\"\x7f\n" +
 	"\x04Mode\x12\x14\n" +
 	"\x10MODE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12MODE_TEXT_TO_VIDEO\x10\x01\x12\x17\n" +
@@ -1102,6 +1116,7 @@ var file_com_entwico_rootpuller_video_video_proto_goTypes = []any{
 	(*GenerateTalkingVideoRequest_Params)(nil), // 9: com.entwico.rootpuller.video.GenerateTalkingVideoRequest.Params
 	(*GenerateTalkingVideoRequest_Speech)(nil), // 10: com.entwico.rootpuller.video.GenerateTalkingVideoRequest.Speech
 	(*common.FileChunk)(nil),                   // 11: com.entwico.rootpuller.common.FileChunk
+	(*common.Usage)(nil),                       // 12: com.entwico.rootpuller.common.Usage
 }
 var file_com_entwico_rootpuller_video_video_proto_depIdxs = []int32{
 	8,  // 0: com.entwico.rootpuller.video.GenerateVideoRequest.params:type_name -> com.entwico.rootpuller.video.GenerateVideoRequest.Params
@@ -1118,16 +1133,17 @@ var file_com_entwico_rootpuller_video_video_proto_depIdxs = []int32{
 	11, // 11: com.entwico.rootpuller.video.GenerateTalkingVideoResponse.file:type_name -> com.entwico.rootpuller.common.FileChunk
 	0,  // 12: com.entwico.rootpuller.video.GenerationProgress.stage:type_name -> com.entwico.rootpuller.video.GenerationProgress.Stage
 	1,  // 13: com.entwico.rootpuller.video.VideoMetadata.mode:type_name -> com.entwico.rootpuller.video.VideoMetadata.Mode
-	10, // 14: com.entwico.rootpuller.video.GenerateTalkingVideoRequest.Params.speech:type_name -> com.entwico.rootpuller.video.GenerateTalkingVideoRequest.Speech
-	2,  // 15: com.entwico.rootpuller.video.VideoGeneratorService.GenerateVideo:input_type -> com.entwico.rootpuller.video.GenerateVideoRequest
-	4,  // 16: com.entwico.rootpuller.video.VideoGeneratorService.GenerateTalkingVideo:input_type -> com.entwico.rootpuller.video.GenerateTalkingVideoRequest
-	3,  // 17: com.entwico.rootpuller.video.VideoGeneratorService.GenerateVideo:output_type -> com.entwico.rootpuller.video.GenerateVideoResponse
-	5,  // 18: com.entwico.rootpuller.video.VideoGeneratorService.GenerateTalkingVideo:output_type -> com.entwico.rootpuller.video.GenerateTalkingVideoResponse
-	17, // [17:19] is the sub-list for method output_type
-	15, // [15:17] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	12, // 14: com.entwico.rootpuller.video.VideoMetadata.usage:type_name -> com.entwico.rootpuller.common.Usage
+	10, // 15: com.entwico.rootpuller.video.GenerateTalkingVideoRequest.Params.speech:type_name -> com.entwico.rootpuller.video.GenerateTalkingVideoRequest.Speech
+	2,  // 16: com.entwico.rootpuller.video.VideoGeneratorService.GenerateVideo:input_type -> com.entwico.rootpuller.video.GenerateVideoRequest
+	4,  // 17: com.entwico.rootpuller.video.VideoGeneratorService.GenerateTalkingVideo:input_type -> com.entwico.rootpuller.video.GenerateTalkingVideoRequest
+	3,  // 18: com.entwico.rootpuller.video.VideoGeneratorService.GenerateVideo:output_type -> com.entwico.rootpuller.video.GenerateVideoResponse
+	5,  // 19: com.entwico.rootpuller.video.VideoGeneratorService.GenerateTalkingVideo:output_type -> com.entwico.rootpuller.video.GenerateTalkingVideoResponse
+	18, // [18:20] is the sub-list for method output_type
+	16, // [16:18] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_com_entwico_rootpuller_video_video_proto_init() }

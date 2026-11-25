@@ -395,6 +395,11 @@ var videoModeToProto = map[video.Mode]videopb.VideoMetadata_Mode{
 }
 
 func videoMetadataToProto(m video.Metadata) *videopb.VideoMetadata {
+	var usage *commonpb.Usage
+	if m.Usage != (rootpullersdk.Usage{}) {
+		usage = &commonpb.Usage{EstimatedCostMicros: m.Usage.EstimatedCostMicros, CurrencyCode: m.Usage.CurrencyCode}
+	}
+
 	return &videopb.VideoMetadata{
 		Model:            m.Model,
 		Mode:             videoModeToProto[m.Mode],
@@ -407,5 +412,6 @@ func videoMetadataToProto(m video.Metadata) *videopb.VideoMetadata {
 		HasAudio:         m.HasAudio,
 		ProcessingTimeMs: m.ProcessingTime.Milliseconds(),
 		Notes:            m.Notes,
+		Usage:            usage,
 	}
 }

@@ -515,8 +515,9 @@ const (
 	GenerationMetadata_BACKEND_GOOGLE      GenerationMetadata_Backend = 1
 	GenerationMetadata_BACKEND_OPENAI      GenerationMetadata_Backend = 2
 	// Self-hosted model on a ComfyUI deployment. Images are never
-	// safety-blocked (the models have no safety filter) and usage is unset
-	// (a self-hosted GPU has no per-call price).
+	// safety-blocked (the models have no safety filter). Usage is unset on a
+	// GPU of our own, which has no per-call price, and carries a cost on a
+	// deployment that rents GPU time by the second (see usage).
 	GenerationMetadata_BACKEND_COMFY GenerationMetadata_Backend = 3
 )
 
@@ -978,6 +979,12 @@ type GenerationMetadata struct {
 	// Google Imagen:       input_tokens / output_tokens are zero — Imagen
 	//                      is billed per image. cost_micros is computed
 	//                      from num_images and the model's per-image rate.
+	// ComfyUI:             unset on a GPU of our own. On a deployment that
+	//                      rents GPU time by the second, cost_micros is the
+	//                      GPU time the job ran times the deployment's rate;
+	//                      starting a worker and its idle time afterwards are
+	//                      billed too but belong to no single call. Tokens are
+	//                      zero.
 	Usage *common.Usage `protobuf:"bytes,7,opt,name=usage,proto3" json:"usage,omitempty"`
 	// RefineFaces only: the face boxes that were refined, in the order they
 	// were processed. The same faces are refined in every returned image.

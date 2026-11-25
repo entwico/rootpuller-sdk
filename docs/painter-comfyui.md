@@ -275,7 +275,7 @@ opts := &painter.GenerateOptions{
 
 | Stage | Message, for example |
 |---|---|
-| `StageQueued` | `queued: 2 job(s) ahead` (repeated while waiting) |
+| `StageQueued` | `queued: 2 job(s) ahead` (repeated while waiting); on a Runpod deployment `queued: waiting for a runpod worker`, which includes the worker's start |
 | `StageGenerating` | `generating image 1 of 2: step 17/50` |
 | `StageUploading` | the images are being sent back to you |
 
@@ -300,7 +300,12 @@ your deadline, the server gives up after 20 minutes per image and returns
 - `Images[i].Size` is the output size.
 - `Notes` contains `deployment: <name>`, which tells you where the job ran.
 - `ProcessingTime` is the wall time including the queue.
-- `Usage` is empty. Self-hosted calls have no token or cost accounting.
+- `Usage` is empty on a deployment with a GPU of our own, such as `cluster`.
+  On a deployment that rents GPU time by the second (Runpod), it carries the
+  estimated cost of the call: `Usage.EstimatedCost()` returns, for example,
+  `(0.05, "USD")`. That is the time the job ran times the GPU price; a
+  worker's start and its idle time afterwards are billed too, but belong to no
+  single call. Tokens are always zero.
 
 The images are re-encoded by rootpuller-api before they reach you. ComfyUI
 writes its whole workflow into the PNG metadata, and that is removed. PNG

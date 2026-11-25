@@ -54,6 +54,7 @@ func TestGenerateTextToVideo(t *testing.T) {
 		Metadata: &video.Metadata{
 			Model: video.ModelLTX25, Mode: video.ModeTextToVideo, Seed: 7,
 			Size: rootpullersdk.ImageSize{Width: 1024, Height: 576}, Duration: 4040 * time.Millisecond,
+			Usage: rootpullersdk.Usage{EstimatedCostMicros: 50_000, CurrencyCode: "USD"},
 		},
 	}, video.WithComfyUIDeployment("cluster"))
 
@@ -86,6 +87,10 @@ func TestGenerateTextToVideo(t *testing.T) {
 
 	if res.Metadata.Seed != 7 || res.Metadata.Duration != 4040*time.Millisecond || res.Metadata.Size.Width != 1024 {
 		t.Errorf("metadata = %+v", res.Metadata)
+	}
+
+	if amount, currency := res.Metadata.Usage.EstimatedCost(); amount != 0.05 || currency != "USD" {
+		t.Errorf("cost = %v %s, want 0.05 USD", amount, currency)
 	}
 
 	if len(progress) != 1 || progress[0].Stage != video.StageQueued {
