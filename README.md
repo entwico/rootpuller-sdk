@@ -112,6 +112,7 @@ links only the service packages it imports.
 | `assetia` | MediaProcessingService | image crop/resize/convert/watermark, video transcode (H.265/AV1), previews, `ProbeMedia` |
 | `escriba` | TranscriptionService | `OpenLive` (full-duplex speech to text), `Transcribe` (short clips), `TranscribeRecording` (any length, optional speaker labels, progress), `GetCapabilities`; deployment-routable |
 | `rigger` | RiggerService | `RigModel` (a static GLB model → the same model with a skeleton and skin weights, texture and scale kept, plus the joint hierarchy; progress), `GetCapabilities` ([guide](docs/rigger.md)) |
+| `animator` | AnimatorService | `AnimateModel` (a rigged GLB model and motion descriptions → the model with one animation clip per motion and take, plus the labelled skeleton; progress), `GetCapabilities` ([guide](docs/animator.md)) |
 
 ### Decisions
 
