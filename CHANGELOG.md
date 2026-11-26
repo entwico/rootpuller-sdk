@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.19.0 (2026-11-26)
+
+### Minor Changes
+
+- `rigger` package for `RiggerService`: `RigModel` uploads a static GLB model and returns it rigged (skeleton and skin weights, texture and scale kept) with the joint hierarchy and progress; `GetCapabilities`. `rootpullertest.Rigger` is the matching strict fake.
+- video: `Metadata.Usage` carries the estimated cost of a call on a ComfyUI deployment that rents GPU time by the second (Runpod); painter's `Metadata.Usage` does the same for comfy images. Both stay zero on a GPU of our own. `rootpullertest.Video` passes `Metadata.Usage` through.
+
 ## v0.18.0 (2026-11-19)
 
 ### Minor Changes
