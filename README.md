@@ -111,6 +111,7 @@ links only the service packages it imports.
 | `fleet` | FleetService | `GetState`, `Watch` (the worker fleet behind the api: executors and their GPU memory, units started and parked on them, the job queue with wait reasons, running jobs with progress, recent jobs, events and percentiles), `PinUnit`, `UnpinUnit` (keep a unit running while it is used directly); needs the `rootpuller:fleet:read` scope ([guide](docs/fleet.md)) |
 | `assetia` | MediaProcessingService | image crop/resize/convert/watermark, video transcode (H.265/AV1), previews, `ProbeMedia` |
 | `escriba` | TranscriptionService | `OpenLive` (full-duplex speech to text), `Transcribe` (short clips), `TranscribeRecording` (any length, optional speaker labels, progress), `GetCapabilities`; deployment-routable |
+| `rigger` | RiggerService | `RigModel` (a static GLB model → the same model with a skeleton and skin weights, texture and scale kept, plus the joint hierarchy; progress), `GetCapabilities` ([guide](docs/rigger.md)) |
 
 ### Decisions
 
