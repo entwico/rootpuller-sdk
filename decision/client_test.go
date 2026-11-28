@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	layaModel = "convaiinnovations/laya/multilingual"
+	selfModel = "jevk5-2b"
 	billing   = "billing"
 	urgent    = "urgent"
 	spam      = "spam"
@@ -244,7 +244,7 @@ func TestServiceDefaults(t *testing.T) {
 
 	srv, requests := newCapturingServer(t)
 	svc := newService(t, srv.URL,
-		decision.WithDefaultModel(decision.ModelRef{Provider: decision.ProviderLaya, ModelID: layaModel}))
+		decision.WithDefaultModel(decision.ModelRef{Provider: decision.ProviderSelfHosted, ModelID: selfModel}))
 
 	questions := map[string]decision.Question{"q": decision.Noul("statement?")}
 
@@ -254,7 +254,7 @@ func TestServiceDefaults(t *testing.T) {
 	}
 
 	got := (<-requests).GetModel()
-	if got.GetProvider() != decisionpb.DecisionProvider_DECISION_PROVIDER_LAYA || got.GetModelId() != layaModel {
+	if got.GetProvider() != decisionpb.DecisionProvider_DECISION_PROVIDER_SELF_HOSTED || got.GetModelId() != selfModel {
 		t.Errorf("model = %v, want service default", got)
 	}
 
@@ -274,12 +274,12 @@ func TestListModelsRoundTrip(t *testing.T) {
 
 	want := []decision.ModelInfo{
 		{
-			Model:             decision.ModelRef{Provider: decision.ProviderLaya, ModelID: layaModel},
-			MaxTokens:         1024,
+			Model:             decision.ModelRef{Provider: decision.ProviderSelfHosted, ModelID: selfModel},
+			MaxTokens:         8192,
 			MaxQuestionTokens: 256,
 			MaxOptions:        255,
 			Loaded:            true,
-			Description:       "Laya multilingual",
+			Description:       "self-hosted jevk5-2b",
 		},
 		{
 			Model:             decision.ModelRef{Provider: decision.ProviderJev, ModelID: "jev-latest"},

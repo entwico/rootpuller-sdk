@@ -55,10 +55,10 @@ type DocumentProcessingServiceClient interface {
 	ProcessText(context.Context, *connect.Request[chef.ProcessTextRequest]) (*connect.Response[chef.ProcessTextResponse], error)
 	ProcessTable(context.Context, *connect.Request[chef.ProcessTableRequest]) (*connect.Response[chef.ProcessTableResponse], error)
 	ProcessMarkdown(context.Context, *connect.Request[chef.ProcessMarkdownRequest]) (*connect.Response[chef.ProcessMarkdownResponse], error)
-	// ListTokenizers reports the tokenizers available for markdown chunk token
-	// counting: the built-in special tokenizers plus any HuggingFace tokenizers
-	// cached locally on the server. Intended for client-side discovery of values
-	// to pass as ProcessMarkdownRequest.tokenizer.
+	// ListTokenizers reports the built-in tokenizers for markdown chunk token
+	// counting. Hugging Face tokenizer ids available on the worker (such as
+	// "dbmdz/german-gpt2") are accepted in ProcessMarkdownRequest.tokenizer too
+	// but are not listed; any other value is INVALID_ARGUMENT.
 	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME
 	ListTokenizers(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[chef.ListTokenizersResponse], error)
@@ -137,10 +137,10 @@ type DocumentProcessingServiceHandler interface {
 	ProcessText(context.Context, *connect.Request[chef.ProcessTextRequest]) (*connect.Response[chef.ProcessTextResponse], error)
 	ProcessTable(context.Context, *connect.Request[chef.ProcessTableRequest]) (*connect.Response[chef.ProcessTableResponse], error)
 	ProcessMarkdown(context.Context, *connect.Request[chef.ProcessMarkdownRequest]) (*connect.Response[chef.ProcessMarkdownResponse], error)
-	// ListTokenizers reports the tokenizers available for markdown chunk token
-	// counting: the built-in special tokenizers plus any HuggingFace tokenizers
-	// cached locally on the server. Intended for client-side discovery of values
-	// to pass as ProcessMarkdownRequest.tokenizer.
+	// ListTokenizers reports the built-in tokenizers for markdown chunk token
+	// counting. Hugging Face tokenizer ids available on the worker (such as
+	// "dbmdz/german-gpt2") are accepted in ProcessMarkdownRequest.tokenizer too
+	// but are not listed; any other value is INVALID_ARGUMENT.
 	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME
 	ListTokenizers(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[chef.ListTokenizersResponse], error)

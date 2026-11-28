@@ -16,14 +16,12 @@ type Provider string
 
 const (
 	ProviderDefault    Provider = ""
-	ProviderLaya       Provider = "laya"        // Laya, open weights, served locally by the rootpuller worker
 	ProviderJev        Provider = "jev"         // TypeSafe Jev, hosted API
 	ProviderSelfHosted Provider = "self-hosted" // open-weights models served in the cluster; ModelID picks one
 )
 
 var providerToProto = map[Provider]decisionpb.DecisionProvider{
 	ProviderDefault:    decisionpb.DecisionProvider_DECISION_PROVIDER_UNSPECIFIED,
-	ProviderLaya:       decisionpb.DecisionProvider_DECISION_PROVIDER_LAYA,
 	ProviderJev:        decisionpb.DecisionProvider_DECISION_PROVIDER_JEV,
 	ProviderSelfHosted: decisionpb.DecisionProvider_DECISION_PROVIDER_SELF_HOSTED,
 }
@@ -41,8 +39,6 @@ func providerFromProto(v decisionpb.DecisionProvider) Provider {
 	switch v {
 	case decisionpb.DecisionProvider_DECISION_PROVIDER_UNSPECIFIED:
 		return ProviderDefault
-	case decisionpb.DecisionProvider_DECISION_PROVIDER_LAYA:
-		return ProviderLaya
 	case decisionpb.DecisionProvider_DECISION_PROVIDER_JEV:
 		return ProviderJev
 	case decisionpb.DecisionProvider_DECISION_PROVIDER_SELF_HOSTED:
@@ -61,7 +57,7 @@ func invalidArgument(msg string) error {
 }
 
 // ModelRef identifies the provider and model that answer a request, e.g.
-// {Provider: ProviderLaya, ModelID: "convaiinnovations/laya/multilingual"}.
+// {Provider: ProviderSelfHosted, ModelID: "jevk5-4b"}.
 // An empty ModelID uses the provider's default model; the zero value uses
 // the gateway's default provider and its default model.
 type ModelRef struct {
@@ -246,8 +242,8 @@ func answerFromProto(a *decisionpb.Answer) Answer {
 }
 
 // ModelInfo describes one decision model the gateway can serve. Loaded
-// means Laya weights are present on the worker, the gateway has a Jev API
-// key configured, or a self-hosted server answers its health check (one
+// means the gateway has a Jev API key configured, or a self-hosted server
+// answers its health check (one
 // started on demand reports false while parked and still takes requests).
 type ModelInfo struct {
 	Model ModelRef

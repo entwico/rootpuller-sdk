@@ -30,8 +30,6 @@ type DecisionProvider int32
 const (
 	// Let the gateway pick its configured default backend.
 	DecisionProvider_DECISION_PROVIDER_UNSPECIFIED DecisionProvider = 0
-	// Laya, open weights, served locally by the rootpuller worker.
-	DecisionProvider_DECISION_PROVIDER_LAYA DecisionProvider = 1
 	// TypeSafe Jev, hosted API.
 	DecisionProvider_DECISION_PROVIDER_JEV DecisionProvider = 2
 	// A model served inside the cluster by a /v1/systemone server. The
@@ -43,13 +41,11 @@ const (
 var (
 	DecisionProvider_name = map[int32]string{
 		0: "DECISION_PROVIDER_UNSPECIFIED",
-		1: "DECISION_PROVIDER_LAYA",
 		2: "DECISION_PROVIDER_JEV",
 		3: "DECISION_PROVIDER_SELF_HOSTED",
 	}
 	DecisionProvider_value = map[string]int32{
 		"DECISION_PROVIDER_UNSPECIFIED": 0,
-		"DECISION_PROVIDER_LAYA":        1,
 		"DECISION_PROVIDER_JEV":         2,
 		"DECISION_PROVIDER_SELF_HOSTED": 3,
 	}
@@ -89,10 +85,6 @@ func (DecisionProvider) EnumDescriptor() ([]byte, []int) {
 //	Gateway default provider and its default model:
 //	  {}
 //
-//	Laya multilingual checkpoint (100+ languages, incl. German):
-//	  { provider: DECISION_PROVIDER_LAYA,
-//	    model_id: "convaiinnovations/laya/multilingual" }
-//
 //	TypeSafe Jev:
 //	  { provider: DECISION_PROVIDER_JEV, model_id: "jev-latest" }
 //
@@ -108,8 +100,8 @@ type DecisionModelRef struct {
 	// provider selects the backend; the gateway default when unspecified.
 	Provider DecisionProvider `protobuf:"varint,1,opt,name=provider,proto3,enum=com.entwico.rootpuller.decision.DecisionProvider" json:"provider,omitempty"`
 	// model_id selects a model of that provider. Empty uses the provider's
-	// default model (Laya: "convaiinnovations/laya/multilingual", Jev:
-	// "jev-latest", self-hosted: the gateway's configured default).
+	// default model (Jev: "jev-latest", self-hosted: the gateway's configured
+	// default).
 	ModelId       string `protobuf:"bytes,2,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -176,9 +168,9 @@ type ChoiceQuestion struct {
 	// allowed; the label alone is then shown to the model. The answer's choice
 	// is always one of these labels. Order is not significant.
 	//
-	// Laya fits all option texts of one question into a fixed token budget
-	// (DecisionModelInfo.max_question_tokens); keep descriptions short for
-	// large option sets.
+	// A model may fit all option texts of one question into a fixed token
+	// budget (DecisionModelInfo.max_question_tokens); keep descriptions short
+	// for large option sets.
 	Options       map[string]string `protobuf:"bytes,2,rep,name=options,proto3" json:"options,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1160,8 +1152,8 @@ type DecisionModelInfo struct {
 	MaxQuestionTokens int32 `protobuf:"varint,3,opt,name=max_question_tokens,json=maxQuestionTokens,proto3" json:"max_question_tokens,omitempty"`
 	// Maximum number of options of a choice question.
 	MaxOptions int32 `protobuf:"varint,4,opt,name=max_options,json=maxOptions,proto3" json:"max_options,omitempty"`
-	// True iff the model can be served right now (Laya: weights present on the
-	// worker; Jev: the gateway has an API key configured; self-hosted: its
+	// True iff the model can be served right now (Jev: the gateway has an API
+	// key configured; self-hosted: its
 	// server answers the health check — a server that is started on demand
 	// reports false while it is parked and still accepts requests).
 	Loaded bool `protobuf:"varint,5,opt,name=loaded,proto3" json:"loaded,omitempty"`
@@ -1390,10 +1382,9 @@ const file_com_entwico_rootpuller_decision_decision_proto_rawDesc = "" +
 	"\vdescription\x18\x06 \x01(\tR\vdescription\x12'\n" +
 	"\x0fsupports_images\x18\a \x01(\bR\x0esupportsImages\"h\n" +
 	"\x1aListDecisionModelsResponse\x12J\n" +
-	"\x06models\x18\x01 \x03(\v22.com.entwico.rootpuller.decision.DecisionModelInfoR\x06models*\x8f\x01\n" +
+	"\x06models\x18\x01 \x03(\v22.com.entwico.rootpuller.decision.DecisionModelInfoR\x06models*s\n" +
 	"\x10DecisionProvider\x12!\n" +
-	"\x1dDECISION_PROVIDER_UNSPECIFIED\x10\x00\x12\x1a\n" +
-	"\x16DECISION_PROVIDER_LAYA\x10\x01\x12\x19\n" +
+	"\x1dDECISION_PROVIDER_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15DECISION_PROVIDER_JEV\x10\x02\x12!\n" +
 	"\x1dDECISION_PROVIDER_SELF_HOSTED\x10\x032\xde\x02\n" +
 	"\x0fDecisionService\x12i\n" +

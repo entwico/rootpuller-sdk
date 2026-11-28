@@ -4,17 +4,17 @@ import (
 	"github.com/entwico/rootpuller-sdk/internal/transport"
 )
 
-// Backpressure is a shared client-side admission gate for the five
-// rootpuller-backed services (chunker, embedding, rerank, vectorops,
-// chef). Those services advertise their per-deployment capacity in-band
-// (rate-limit trailers, shed statuses with retry hints); a Backpressure
-// gate follows those signals with AIMD concurrency control, a shared shed
-// pause, and a deep-outage circuit breaker — so batch workloads pace
-// themselves to the server instead of hammering it.
+// Backpressure is a shared client-side admission gate for the services
+// backed by the Python workers: retriever (chunker, embedding, rerank) and
+// cruncher (vectorops, chef). Those services advertise their per-deployment
+// capacity in-band (rate-limit trailers, shed statuses with retry hints); a
+// Backpressure gate follows those signals with AIMD concurrency control, a
+// shared shed pause, and a deep-outage circuit breaker — so batch workloads
+// pace themselves to the server instead of hammering it.
 //
-// The server pools capacity per deployment across those five services, so
-// create ONE Backpressure per deployment and pass it to every routable
-// service client targeting it:
+// The server pools capacity per worker deployment, so create ONE
+// Backpressure per worker deployment and pass it to every service client of
+// that worker targeting it:
 //
 //	bp := rootpullersdk.NewBackpressure(rootpullersdk.BackpressureOptions{SeedConcurrency: 6})
 //	chk := chunker.NewService(sdk, chunker.WithDeployment("local"), chunker.WithBackpressure(bp))

@@ -39,7 +39,7 @@ func WithBackpressure(bp *rootpullersdk.Backpressure) Option {
 }
 
 // WithDeployment sends the rootpuller-deployment routing header (e.g.
-// "local", "cloudrun") on every call. A per-call
+// "local") on every call, which picks a cruncher deployment. A per-call
 // rootpullersdk.ContextWithDeployment value still wins.
 func WithDeployment(name string) Option {
 	return func(s *Service) { s.deployment = name }

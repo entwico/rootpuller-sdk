@@ -1,7 +1,6 @@
 // Package decision wraps com.entwico.rootpuller.decision.DecisionService:
 // typed questions (choice, score, noul) about a state, answered with
-// calibrated probabilities in one forward pass by Laya (open weights,
-// served locally by the rootpuller worker), TypeSafe Jev (hosted) or a
+// calibrated probabilities in one forward pass by TypeSafe Jev (hosted) or a
 // self-hosted model, plus discovery of the available decision models.
 // Requests may carry images for the models that accept them.
 package decision
@@ -48,7 +47,6 @@ func ImageRef() string {
 // Service calls the DecisionService.
 type Service struct {
 	rpc          decisionconnect.DecisionServiceClient
-	deployment   string
 	defaultModel ModelRef
 	backpressure *rootpullersdk.Backpressure
 }
@@ -62,14 +60,6 @@ type Option func(*Service)
 // routable service client targeting one deployment.
 func WithBackpressure(bp *rootpullersdk.Backpressure) Option {
 	return func(s *Service) { s.backpressure = bp }
-}
-
-// WithDeployment sends the rootpuller-deployment routing header (e.g.
-// "local", "cloudrun") on every call. It selects the worker that serves
-// Laya and is ignored for Jev. A per-call
-// rootpullersdk.ContextWithDeployment value still wins.
-func WithDeployment(name string) Option {
-	return func(s *Service) { s.deployment = name }
 }
 
 // WithDefaultModel sets the provider and model used when a call's Options
@@ -127,8 +117,6 @@ type Response struct {
 // value that marshals to a JSON object or array (a map, a slice, or the
 // caller's own struct). Other values fail locally with ErrInvalidArgument.
 func (s *Service) Decide(ctx context.Context, state any, questions map[string]Question, opts *Options) (*Response, error) {
-	ctx = transport.EnsureDeployment(ctx, s.deployment)
-
 	if opts == nil {
 		opts = &Options{}
 	}
@@ -204,8 +192,6 @@ func responseFromProto(msg *decisionpb.DecideResponse) *Response {
 // ListModels calls DecisionService/ListModels: lists the decision models
 // the gateway can serve, local models first.
 func (s *Service) ListModels(ctx context.Context) ([]ModelInfo, error) {
-	ctx = transport.EnsureDeployment(ctx, s.deployment)
-
 	resp, err := s.rpc.ListModels(ctx, connect.NewRequest(&emptypb.Empty{}))
 	if err != nil {
 		return nil, transport.WrapError(err, decisionconnect.DecisionServiceListModelsProcedure)

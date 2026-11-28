@@ -66,8 +66,8 @@ func TestChunkToken(t *testing.T) {
 func TestDecide(t *testing.T) {
 	svc := decision.NewService(newSDK(t))
 
-	// the gateway default provider (Laya) answers; the worker needs the
-	// laya-multilingual image mounted
+	// the gateway's configured default provider answers
+	// (services.decision.default)
 	resp, err := svc.Decide(t.Context(),
 		map[string]any{"subject": "Duplicate charge", "body": "I was charged twice for my subscription."},
 		map[string]decision.Question{

@@ -95,7 +95,7 @@ links only the service packages it imports.
 | `chunker` | TextChunkerService | 8 chunking strategies; `ChunkToken(ctx, texts, opts)` |
 | `embedding` | VectorEmbeddingService | `Embed`, `EmbedStream` (Go iterator), `ListModels` |
 | `rerank` | RerankService | `Rerank(ctx, query, documents, opts)` |
-| `decision` | DecisionService | `Decide(ctx, state, questions, opts)` typed choice/score/noul answers with calibrated probabilities, Laya (local), Jev (hosted) or self-hosted models, optionally with images; `ListModels` |
+| `decision` | DecisionService | `Decide(ctx, state, questions, opts)` typed choice/score/noul answers with calibrated probabilities, Jev (hosted) or self-hosted models, optionally with images; `ListModels` |
 | `completion` | CompletionService | `Complete`, `CompleteWithAttachments`, generic `JSON[T]` |
 | `search` | SearchService | Brave/Serper web/news/image/video search |
 | `chef` | DocumentProcessingService | text/table/markdown processing |
@@ -118,11 +118,11 @@ links only the service packages it imports.
 
 `decision` asks typed questions about a state and returns calibrated
 probabilities in one forward pass, no generated text. The gateway answers
-with Laya (open weights, local worker) by default; pick Jev (TypeSafe,
-hosted) per client or per call:
+with its configured default provider; pick Jev (TypeSafe, hosted) or a
+self-hosted model per client (`WithDefaultModel`) or per call:
 
 ```go
-decider := decision.NewService(sdk, decision.WithDeployment("local"))
+decider := decision.NewService(sdk)
 resp, err := decider.Decide(ctx,
     ticket, // a string, or anything that marshals to a JSON object/array
     map[string]decision.Question{
@@ -229,13 +229,13 @@ half-close-before-response protocol the server requires.
 
 ### Backpressure
 
-The six rootpuller-backed services (chunker, embedding, rerank,
-decision, vectorops, chef) advertise their per-deployment capacity in-band
-(rate-limit trailers, shed statuses with retry hints). A `Backpressure`
-gate follows those signals — AIMD concurrency control, a shared shed
-pause, a deep-outage circuit breaker — so batch workloads pace themselves
-to the server. Create **one gate per deployment** and share it across the
-routable services targeting it:
+The services backed by the Python workers advertise their per-deployment
+capacity in-band (rate-limit trailers, shed statuses with retry hints):
+retriever serves chunker, embedding and rerank, cruncher serves vectorops
+and chef. A `Backpressure` gate follows those signals — AIMD concurrency
+control, a shared shed pause, a deep-outage circuit breaker — so batch
+workloads pace themselves to the server. Create **one gate per worker
+deployment** and share it across that worker's services targeting it:
 
 ```go
 bp := rootpullersdk.NewBackpressure(rootpullersdk.BackpressureOptions{SeedConcurrency: 6})
@@ -243,8 +243,7 @@ chk := chunker.NewService(sdk, chunker.WithDeployment("local"), chunker.WithBack
 emb := embedding.NewService(sdk, embedding.WithDeployment("local"), embedding.WithBackpressure(bp))
 ```
 
-`WithBackpressure` exists only on the six services that emit the
-signals. It composes with `WithRetry`: every retry attempt re-acquires a
+`WithBackpressure` exists on those five services and on decision. It composes with `WithRetry`: every retry attempt re-acquires a
 slot and waits out the shared shed pause. Streams hold one slot for
 their lifetime.
 
@@ -252,9 +251,10 @@ their lifetime.
 
 Scoped to the services that understand them, as construction options:
 
-- `rootpuller-deployment` (chunker, embedding, rerank, decision, vectorops,
-  chef; for decision only the local Laya provider is routed):
-  `chunker.WithDeployment("cloudrun")` etc.
+- `rootpuller-deployment` (chunker, embedding, rerank, vectorops, chef):
+  `chunker.WithDeployment("local")` etc. The gateway reads it for both
+  workers, after their own headers (`retriever-deployment`,
+  `cruncher-deployment`).
 - `rootpuller-bot` (webcontent, scrape): `webcontent.WithBot("crawler-a")`
   — one option accepted by both `NewService` and `NewScrapeService`. This
   selects a server-side crawler identity, not just routing — see the next

@@ -22,7 +22,7 @@ import (
 // The response echoes the request model. DecideImagesFunc, when set, wins
 // over DecideFunc and also receives the request's images, inlined or
 // streamed through DecideUpload alike. ListModels serves Models; when nil it
-// serves one canned loaded Laya model.
+// serves one canned loaded self-hosted model.
 type Decision struct {
 	DecideFunc       func(state any, questions map[string]decision.Question) (map[string]decision.Answer, error)
 	DecideImagesFunc func(state any, questions map[string]decision.Question, images map[string]rootpullersdk.File) (map[string]decision.Answer, error)
@@ -96,12 +96,11 @@ func (h *decisionHandler) ListModels(_ context.Context, _ *connect.Request[empty
 	models := h.fake.Models
 	if models == nil {
 		models = []decision.ModelInfo{{
-			Model:             decision.ModelRef{Provider: decision.ProviderLaya, ModelID: "convaiinnovations/laya/multilingual"},
-			MaxTokens:         1024,
-			MaxQuestionTokens: 256,
-			MaxOptions:        255,
-			Loaded:            true,
-			Description:       "Laya multilingual (mmBERT-base, 100+ languages)",
+			Model:       decision.ModelRef{Provider: decision.ProviderSelfHosted, ModelID: "jevk5-4b"},
+			MaxTokens:   8192,
+			MaxOptions:  255,
+			Loaded:      true,
+			Description: "self-hosted jevk5-4b",
 		}}
 	}
 
@@ -241,8 +240,6 @@ func decisionAnswerToProto(a decision.Answer) *decisionpb.Answer {
 
 func decisionProviderToProto(p decision.Provider) decisionpb.DecisionProvider {
 	switch p {
-	case decision.ProviderLaya:
-		return decisionpb.DecisionProvider_DECISION_PROVIDER_LAYA
 	case decision.ProviderJev:
 		return decisionpb.DecisionProvider_DECISION_PROVIDER_JEV
 	case decision.ProviderSelfHosted:
