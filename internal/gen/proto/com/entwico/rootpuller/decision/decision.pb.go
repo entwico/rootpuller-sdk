@@ -28,7 +28,8 @@ const (
 type DecisionProvider int32
 
 const (
-	// Let the gateway pick its configured default backend.
+	// Let the gateway pick its configured default backend. A gateway without a
+	// default refuses such a request with FAILED_PRECONDITION.
 	DecisionProvider_DECISION_PROVIDER_UNSPECIFIED DecisionProvider = 0
 	// TypeSafe Jev, hosted API.
 	DecisionProvider_DECISION_PROVIDER_JEV DecisionProvider = 2
@@ -82,7 +83,8 @@ func (DecisionProvider) EnumDescriptor() ([]byte, []int) {
 //
 // Examples:
 //
-//	Gateway default provider and its default model:
+//	Gateway default provider and its default model (FAILED_PRECONDITION
+//	when the gateway has no default):
 //	  {}
 //
 //	TypeSafe Jev:
