@@ -157,6 +157,7 @@ func fleetUnitToProto(u fleet.Unit) *fleetpb.Unit {
 		HeldReason: u.HeldReason, Starts: int32(u.Starts), Failures: int32(u.Failures), LastError: u.LastError,
 		ColdStartP50: fleetDuration(u.ColdStartP50), ColdStartP95: fleetDuration(u.ColdStartP95),
 		PinnedUntil: fleetTime(u.PinnedUntil), PinWaitReason: u.PinWaitReason,
+		Standby: u.Standby, StandbyWaitReason: u.StandbyWaitReason,
 	}
 }
 

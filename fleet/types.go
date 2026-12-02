@@ -117,6 +117,13 @@ type Unit struct {
 	PinnedUntil time.Time
 	// PinWaitReason says why a pinned unit has not been started yet.
 	PinWaitReason string
+
+	// Standby marks a unit the fleet keeps running whenever no other work
+	// needs its GPU memory: it is never parked for being idle, so ParksAt
+	// stays zero, but it gives way to jobs of other units.
+	Standby bool
+	// StandbyWaitReason says why a cold standby unit has not been started.
+	StandbyWaitReason string
 }
 
 // Worker is one kind of work and its deployments, default first.
@@ -259,6 +266,9 @@ func unitFromProto(u *fleetpb.Unit) Unit {
 		ColdStartP95:   durationOf(u.GetColdStartP95()),
 		PinnedUntil:    timeOf(u.GetPinnedUntil()),
 		PinWaitReason:  u.GetPinWaitReason(),
+
+		Standby:           u.GetStandby(),
+		StandbyWaitReason: u.GetStandbyWaitReason(),
 	}
 }
 

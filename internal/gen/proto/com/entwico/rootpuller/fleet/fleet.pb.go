@@ -323,8 +323,15 @@ type Unit struct {
 	// Why a pinned unit has not been started yet (its GPU memory is being
 	// freed, say); empty otherwise.
 	PinWaitReason string `protobuf:"bytes,19,opt,name=pin_wait_reason,json=pinWaitReason,proto3" json:"pin_wait_reason,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The fleet keeps a standby unit running whenever no other work needs its
+	// GPU memory: it starts without a job and is not parked for being idle,
+	// but gives way to jobs for other units like any idle or busy unit.
+	Standby bool `protobuf:"varint,20,opt,name=standby,proto3" json:"standby,omitempty"`
+	// Why a cold standby unit has not been started (another unit holds its
+	// memory, say); empty otherwise.
+	StandbyWaitReason string `protobuf:"bytes,21,opt,name=standby_wait_reason,json=standbyWaitReason,proto3" json:"standby_wait_reason,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Unit) Reset() {
@@ -486,6 +493,20 @@ func (x *Unit) GetPinnedUntil() *timestamppb.Timestamp {
 func (x *Unit) GetPinWaitReason() string {
 	if x != nil {
 		return x.PinWaitReason
+	}
+	return ""
+}
+
+func (x *Unit) GetStandby() bool {
+	if x != nil {
+		return x.Standby
+	}
+	return false
+}
+
+func (x *Unit) GetStandbyWaitReason() string {
+	if x != nil {
+		return x.StandbyWaitReason
 	}
 	return ""
 }
@@ -1614,7 +1635,7 @@ const file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc = "" +
 	"\vmeasured_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"measuredAt\x12\x1f\n" +
 	"\vguard_error\x18\b \x01(\tR\n" +
-	"guardError\"\x91\x06\n" +
+	"guardError\"\xdb\x06\n" +
 	"\x04Unit\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\bexecutor\x18\x02 \x01(\tR\bexecutor\x12\x18\n" +
@@ -1638,7 +1659,9 @@ const file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc = "" +
 	"\x0ecold_start_p50\x18\x10 \x01(\v2\x19.google.protobuf.DurationR\fcoldStartP50\x12?\n" +
 	"\x0ecold_start_p95\x18\x11 \x01(\v2\x19.google.protobuf.DurationR\fcoldStartP95\x12=\n" +
 	"\fpinned_until\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\vpinnedUntil\x12&\n" +
-	"\x0fpin_wait_reason\x18\x13 \x01(\tR\rpinWaitReason\"s\n" +
+	"\x0fpin_wait_reason\x18\x13 \x01(\tR\rpinWaitReason\x12\x18\n" +
+	"\astandby\x18\x14 \x01(\bR\astandby\x12.\n" +
+	"\x13standby_wait_reason\x18\x15 \x01(\tR\x11standbyWaitReason\"s\n" +
 	"\n" +
 	"Deployment\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +

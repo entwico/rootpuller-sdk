@@ -48,7 +48,7 @@ func sampleState() fleet.State {
 			Name: comfyui, Executor: "gpu-01", Managed: true, State: fleet.UnitWarm, Since: at,
 			GPUMemoryBytes: 13 << 30, Jobs: 1, LastUsedAt: at, DrainedForJob: "J7",
 			Starts: 2, ColdStartP50: 40 * time.Second, ColdStartP95: 70 * time.Second,
-			PinnedUntil: at.Add(time.Hour),
+			PinnedUntil: at.Add(time.Hour), Standby: true, StandbyWaitReason: "jobs wait for composer on gpu-01",
 		}},
 		Workers: []fleet.Worker{{Name: painter, Spillover: "waitForPreferred", Deployments: []fleet.Deployment{
 			{Name: "cluster", Unit: comfyui, MaxConcurrent: 2, Active: 1},
