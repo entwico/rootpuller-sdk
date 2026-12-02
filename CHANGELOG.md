@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.22.0 (2026-12-02)
+
+### Minor Changes
+
+- `fleet.Unit` reports `Standby` and `StandbyWaitReason`: whether the fleet keeps the unit running whenever no other work needs its GPU memory, and why a cold standby unit has not been started yet.
+
 ## v0.21.0 (2026-11-28)
 
 ### Minor Changes
