@@ -41,6 +41,9 @@ const (
 	FleetServicePinUnitProcedure = "/com.entwico.rootpuller.fleet.FleetService/PinUnit"
 	// FleetServiceUnpinUnitProcedure is the fully-qualified name of the FleetService's UnpinUnit RPC.
 	FleetServiceUnpinUnitProcedure = "/com.entwico.rootpuller.fleet.FleetService/UnpinUnit"
+	// FleetServiceSetUnitStandbyProcedure is the fully-qualified name of the FleetService's
+	// SetUnitStandby RPC.
+	FleetServiceSetUnitStandbyProcedure = "/com.entwico.rootpuller.fleet.FleetService/SetUnitStandby"
 )
 
 // FleetServiceClient is a client for the com.entwico.rootpuller.fleet.FleetService service.
@@ -57,6 +60,12 @@ type FleetServiceClient interface {
 	// time, or at once when other work needs its memory. Unpinning a unit that
 	// is not pinned changes nothing.
 	UnpinUnit(context.Context, *connect.Request[fleet.UnpinUnitRequest]) (*connect.Response[fleet.UnpinUnitResponse], error)
+	// SetUnitStandby switches the unit's standby until it is switched again or
+	// the api restarts, overriding its configuration either way. Switched on, a
+	// cold unit starts once its memory is free, also after it was scaled down
+	// by hand; switched off, a warm unit parks after its usual idle time.
+	// Setting the value the unit already has changes nothing.
+	SetUnitStandby(context.Context, *connect.Request[fleet.SetUnitStandbyRequest]) (*connect.Response[fleet.SetUnitStandbyResponse], error)
 }
 
 // NewFleetServiceClient constructs a client for the com.entwico.rootpuller.fleet.FleetService
@@ -94,15 +103,22 @@ func NewFleetServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(fleetServiceMethods.ByName("UnpinUnit")),
 			connect.WithClientOptions(opts...),
 		),
+		setUnitStandby: connect.NewClient[fleet.SetUnitStandbyRequest, fleet.SetUnitStandbyResponse](
+			httpClient,
+			baseURL+FleetServiceSetUnitStandbyProcedure,
+			connect.WithSchema(fleetServiceMethods.ByName("SetUnitStandby")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // fleetServiceClient implements FleetServiceClient.
 type fleetServiceClient struct {
-	getState   *connect.Client[fleet.GetStateRequest, fleet.GetStateResponse]
-	watchState *connect.Client[fleet.WatchStateRequest, fleet.WatchStateResponse]
-	pinUnit    *connect.Client[fleet.PinUnitRequest, fleet.PinUnitResponse]
-	unpinUnit  *connect.Client[fleet.UnpinUnitRequest, fleet.UnpinUnitResponse]
+	getState       *connect.Client[fleet.GetStateRequest, fleet.GetStateResponse]
+	watchState     *connect.Client[fleet.WatchStateRequest, fleet.WatchStateResponse]
+	pinUnit        *connect.Client[fleet.PinUnitRequest, fleet.PinUnitResponse]
+	unpinUnit      *connect.Client[fleet.UnpinUnitRequest, fleet.UnpinUnitResponse]
+	setUnitStandby *connect.Client[fleet.SetUnitStandbyRequest, fleet.SetUnitStandbyResponse]
 }
 
 // GetState calls com.entwico.rootpuller.fleet.FleetService.GetState.
@@ -125,6 +141,11 @@ func (c *fleetServiceClient) UnpinUnit(ctx context.Context, req *connect.Request
 	return c.unpinUnit.CallUnary(ctx, req)
 }
 
+// SetUnitStandby calls com.entwico.rootpuller.fleet.FleetService.SetUnitStandby.
+func (c *fleetServiceClient) SetUnitStandby(ctx context.Context, req *connect.Request[fleet.SetUnitStandbyRequest]) (*connect.Response[fleet.SetUnitStandbyResponse], error) {
+	return c.setUnitStandby.CallUnary(ctx, req)
+}
+
 // FleetServiceHandler is an implementation of the com.entwico.rootpuller.fleet.FleetService
 // service.
 type FleetServiceHandler interface {
@@ -140,6 +161,12 @@ type FleetServiceHandler interface {
 	// time, or at once when other work needs its memory. Unpinning a unit that
 	// is not pinned changes nothing.
 	UnpinUnit(context.Context, *connect.Request[fleet.UnpinUnitRequest]) (*connect.Response[fleet.UnpinUnitResponse], error)
+	// SetUnitStandby switches the unit's standby until it is switched again or
+	// the api restarts, overriding its configuration either way. Switched on, a
+	// cold unit starts once its memory is free, also after it was scaled down
+	// by hand; switched off, a warm unit parks after its usual idle time.
+	// Setting the value the unit already has changes nothing.
+	SetUnitStandby(context.Context, *connect.Request[fleet.SetUnitStandbyRequest]) (*connect.Response[fleet.SetUnitStandbyResponse], error)
 }
 
 // NewFleetServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -173,6 +200,12 @@ func NewFleetServiceHandler(svc FleetServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(fleetServiceMethods.ByName("UnpinUnit")),
 		connect.WithHandlerOptions(opts...),
 	)
+	fleetServiceSetUnitStandbyHandler := connect.NewUnaryHandler(
+		FleetServiceSetUnitStandbyProcedure,
+		svc.SetUnitStandby,
+		connect.WithSchema(fleetServiceMethods.ByName("SetUnitStandby")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/com.entwico.rootpuller.fleet.FleetService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case FleetServiceGetStateProcedure:
@@ -183,6 +216,8 @@ func NewFleetServiceHandler(svc FleetServiceHandler, opts ...connect.HandlerOpti
 			fleetServicePinUnitHandler.ServeHTTP(w, r)
 		case FleetServiceUnpinUnitProcedure:
 			fleetServiceUnpinUnitHandler.ServeHTTP(w, r)
+		case FleetServiceSetUnitStandbyProcedure:
+			fleetServiceSetUnitStandbyHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -206,4 +241,8 @@ func (UnimplementedFleetServiceHandler) PinUnit(context.Context, *connect.Reques
 
 func (UnimplementedFleetServiceHandler) UnpinUnit(context.Context, *connect.Request[fleet.UnpinUnitRequest]) (*connect.Response[fleet.UnpinUnitResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("com.entwico.rootpuller.fleet.FleetService.UnpinUnit is not implemented"))
+}
+
+func (UnimplementedFleetServiceHandler) SetUnitStandby(context.Context, *connect.Request[fleet.SetUnitStandbyRequest]) (*connect.Response[fleet.SetUnitStandbyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("com.entwico.rootpuller.fleet.FleetService.SetUnitStandby is not implemented"))
 }

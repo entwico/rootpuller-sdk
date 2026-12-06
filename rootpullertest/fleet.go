@@ -22,13 +22,15 @@ var errFleetDenied = errors.New("the fleet state needs the rootpuller:fleet:read
 // then stays open until the client leaves, as the real server does. PinFunc
 // and UnpinFunc answer PinUnit and UnpinUnit; without them a pin answers a
 // warm unit pinned for the requested time and an unpin the same unit without
-// a pin. Denied fails every call with PermissionDenied, like a token without
-// the read scope.
+// a pin. StandbyFunc answers SetUnitStandby; without it the answer is a cold
+// unit with the requested standby. Denied fails every call with
+// PermissionDenied, like a token without the read scope.
 type Fleet struct {
-	States    []fleet.State
-	PinFunc   func(unit string, d time.Duration) (fleet.Unit, error)
-	UnpinFunc func(unit string) (fleet.Unit, error)
-	Denied    bool
+	States      []fleet.State
+	PinFunc     func(unit string, d time.Duration) (fleet.Unit, error)
+	UnpinFunc   func(unit string) (fleet.Unit, error)
+	StandbyFunc func(unit string, standby bool) (fleet.Unit, error)
+	Denied      bool
 }
 
 func (f *Fleet) register(mux *http.ServeMux) {
@@ -110,6 +112,23 @@ func (h *fleetHandler) UnpinUnit(_ context.Context, req *connect.Request[fleetpb
 	}
 
 	return connect.NewResponse(&fleetpb.UnpinUnitResponse{Unit: fleetUnitToProto(u)}), nil
+}
+
+func (h *fleetHandler) SetUnitStandby(_ context.Context, req *connect.Request[fleetpb.SetUnitStandbyRequest]) (*connect.Response[fleetpb.SetUnitStandbyResponse], error) {
+	if h.fake.Denied {
+		return nil, connect.NewError(connect.CodePermissionDenied, errFleetDenied)
+	}
+
+	u := fleet.Unit{Name: req.Msg.GetUnit(), Managed: true, State: fleet.UnitCold, Standby: req.Msg.GetStandby()}
+
+	if h.fake.StandbyFunc != nil {
+		var err error
+		if u, err = h.fake.StandbyFunc(req.Msg.GetUnit(), req.Msg.GetStandby()); err != nil {
+			return nil, err
+		}
+	}
+
+	return connect.NewResponse(&fleetpb.SetUnitStandbyResponse{Unit: fleetUnitToProto(u)}), nil
 }
 
 func fleetTime(t time.Time) *timestamppb.Timestamp {

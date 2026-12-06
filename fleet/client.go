@@ -3,7 +3,8 @@
 // its memory budget), units started and parked on them, the job queue with
 // each job's wait reason, running jobs with their progress, recent jobs,
 // events and percentiles. PinUnit keeps a unit running for a while, for using
-// a worker directly.
+// a worker directly; SetUnitStandby switches whether the fleet keeps a unit
+// running whenever no other work needs its memory.
 //
 // Every call needs a token with the fleet read scope (rootpuller:fleet:read by
 // default); without it they fail with PermissionDenied.
@@ -72,6 +73,22 @@ func (s *Service) UnpinUnit(ctx context.Context, unit string) (*Unit, error) {
 	resp, err := s.rpc.UnpinUnit(ctx, connect.NewRequest(&fleetpb.UnpinUnitRequest{Unit: unit}))
 	if err != nil {
 		return nil, transport.WrapError(err, fleetconnect.FleetServiceUnpinUnitProcedure)
+	}
+
+	u := unitFromProto(resp.Msg.GetUnit())
+
+	return &u, nil
+}
+
+// SetUnitStandby switches the unit's standby until it is switched again or
+// the api restarts, overriding its configuration either way. Switched on, a
+// cold unit starts once its memory is free, also after it was scaled down by
+// hand; switched off, a warm unit parks after its idle time. An unknown unit
+// is NotFound, an always-on one FailedPrecondition.
+func (s *Service) SetUnitStandby(ctx context.Context, unit string, standby bool) (*Unit, error) {
+	resp, err := s.rpc.SetUnitStandby(ctx, connect.NewRequest(&fleetpb.SetUnitStandbyRequest{Unit: unit, Standby: standby}))
+	if err != nil {
+		return nil, transport.WrapError(err, fleetconnect.FleetServiceSetUnitStandbyProcedure)
 	}
 
 	u := unitFromProto(resp.Msg.GetUnit())

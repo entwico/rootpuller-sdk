@@ -325,7 +325,8 @@ type Unit struct {
 	PinWaitReason string `protobuf:"bytes,19,opt,name=pin_wait_reason,json=pinWaitReason,proto3" json:"pin_wait_reason,omitempty"`
 	// The fleet keeps a standby unit running whenever no other work needs its
 	// GPU memory: it starts without a job and is not parked for being idle,
-	// but gives way to jobs for other units like any idle or busy unit.
+	// but gives way to jobs for other units like any idle or busy unit. This
+	// is the value in effect: the configured one or a SetUnitStandby switch.
 	Standby bool `protobuf:"varint,20,opt,name=standby,proto3" json:"standby,omitempty"`
 	// Why a cold standby unit has not been started (another unit holds its
 	// memory, say); empty otherwise.
@@ -947,7 +948,8 @@ func (x *JobRecord) GetErrorCode() string {
 
 // Event is one thing that happened to a unit or the fleet. kind is one of:
 // waking, ready, start_failed, held, parking, parked, stop_failed, adopted,
-// vanished, unreachable, guard_unavailable, drained.
+// vanished, unreachable, guard_unavailable, drained, pinned, unpinned,
+// standby_on, standby_off.
 type Event struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	At            *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=at,proto3" json:"at,omitempty"`
@@ -1620,6 +1622,105 @@ func (x *UnpinUnitResponse) GetUnit() *Unit {
 	return nil
 }
 
+type SetUnitStandbyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The unit's name, as the state lists it.
+	Unit string `protobuf:"bytes,1,opt,name=unit,proto3" json:"unit,omitempty"`
+	// true keeps the unit running whenever no other work needs its GPU
+	// memory; false lets it park after its idle time like any unit.
+	Standby       bool `protobuf:"varint,2,opt,name=standby,proto3" json:"standby,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUnitStandbyRequest) Reset() {
+	*x = SetUnitStandbyRequest{}
+	mi := &file_com_entwico_rootpuller_fleet_fleet_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUnitStandbyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUnitStandbyRequest) ProtoMessage() {}
+
+func (x *SetUnitStandbyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_com_entwico_rootpuller_fleet_fleet_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUnitStandbyRequest.ProtoReflect.Descriptor instead.
+func (*SetUnitStandbyRequest) Descriptor() ([]byte, []int) {
+	return file_com_entwico_rootpuller_fleet_fleet_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *SetUnitStandbyRequest) GetUnit() string {
+	if x != nil {
+		return x.Unit
+	}
+	return ""
+}
+
+func (x *SetUnitStandbyRequest) GetStandby() bool {
+	if x != nil {
+		return x.Standby
+	}
+	return false
+}
+
+type SetUnitStandbyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Unit          *Unit                  `protobuf:"bytes,1,opt,name=unit,proto3" json:"unit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUnitStandbyResponse) Reset() {
+	*x = SetUnitStandbyResponse{}
+	mi := &file_com_entwico_rootpuller_fleet_fleet_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUnitStandbyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUnitStandbyResponse) ProtoMessage() {}
+
+func (x *SetUnitStandbyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_com_entwico_rootpuller_fleet_fleet_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUnitStandbyResponse.ProtoReflect.Descriptor instead.
+func (*SetUnitStandbyResponse) Descriptor() ([]byte, []int) {
+	return file_com_entwico_rootpuller_fleet_fleet_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SetUnitStandbyResponse) GetUnit() *Unit {
+	if x != nil {
+		return x.Unit
+	}
+	return nil
+}
+
 var File_com_entwico_rootpuller_fleet_fleet_proto protoreflect.FileDescriptor
 
 const file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc = "" +
@@ -1756,6 +1857,11 @@ const file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc = "" +
 	"\x10UnpinUnitRequest\x12\x12\n" +
 	"\x04unit\x18\x01 \x01(\tR\x04unit\"K\n" +
 	"\x11UnpinUnitResponse\x126\n" +
+	"\x04unit\x18\x01 \x01(\v2\".com.entwico.rootpuller.fleet.UnitR\x04unit\"E\n" +
+	"\x15SetUnitStandbyRequest\x12\x12\n" +
+	"\x04unit\x18\x01 \x01(\tR\x04unit\x12\x18\n" +
+	"\astandby\x18\x02 \x01(\bR\astandby\"P\n" +
+	"\x16SetUnitStandbyResponse\x126\n" +
 	"\x04unit\x18\x01 \x01(\v2\".com.entwico.rootpuller.fleet.UnitR\x04unit*\x83\x01\n" +
 	"\tUnitState\x12\x1a\n" +
 	"\x16UNIT_STATE_UNSPECIFIED\x10\x00\x12\x13\n" +
@@ -1774,13 +1880,14 @@ const file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc = "" +
 	"\x12JOB_OUTCOME_FAILED\x10\x02\x12\x19\n" +
 	"\x15JOB_OUTCOME_CANCELLED\x10\x03\x12\x19\n" +
 	"\x15JOB_OUTCOME_ABANDONED\x10\x04\x12\x18\n" +
-	"\x14JOB_OUTCOME_REJECTED\x10\x052\xc2\x03\n" +
+	"\x14JOB_OUTCOME_REJECTED\x10\x052\xbf\x04\n" +
 	"\fFleetService\x12i\n" +
 	"\bGetState\x12-.com.entwico.rootpuller.fleet.GetStateRequest\x1a..com.entwico.rootpuller.fleet.GetStateResponse\x12q\n" +
 	"\n" +
 	"WatchState\x12/.com.entwico.rootpuller.fleet.WatchStateRequest\x1a0.com.entwico.rootpuller.fleet.WatchStateResponse0\x01\x12f\n" +
 	"\aPinUnit\x12,.com.entwico.rootpuller.fleet.PinUnitRequest\x1a-.com.entwico.rootpuller.fleet.PinUnitResponse\x12l\n" +
-	"\tUnpinUnit\x12..com.entwico.rootpuller.fleet.UnpinUnitRequest\x1a/.com.entwico.rootpuller.fleet.UnpinUnitResponseB\x95\x02\n" +
+	"\tUnpinUnit\x12..com.entwico.rootpuller.fleet.UnpinUnitRequest\x1a/.com.entwico.rootpuller.fleet.UnpinUnitResponse\x12{\n" +
+	"\x0eSetUnitStandby\x123.com.entwico.rootpuller.fleet.SetUnitStandbyRequest\x1a4.com.entwico.rootpuller.fleet.SetUnitStandbyResponseB\x95\x02\n" +
 	" com.com.entwico.rootpuller.fleetB\n" +
 	"FleetProtoP\x01ZQgithub.com/entwico/rootpuller-sdk/internal/gen/proto/com/entwico/rootpuller/fleet\xa2\x02\x04CERF\xaa\x02\x1cCom.Entwico.Rootpuller.Fleet\xca\x02\x1cCom\\Entwico\\Rootpuller\\Fleet\xe2\x02(Com\\Entwico\\Rootpuller\\Fleet\\GPBMetadata\xea\x02\x1fCom::Entwico::Rootpuller::Fleetb\x06proto3"
 
@@ -1797,58 +1904,60 @@ func file_com_entwico_rootpuller_fleet_fleet_proto_rawDescGZIP() []byte {
 }
 
 var file_com_entwico_rootpuller_fleet_fleet_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_com_entwico_rootpuller_fleet_fleet_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_com_entwico_rootpuller_fleet_fleet_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_com_entwico_rootpuller_fleet_fleet_proto_goTypes = []any{
-	(UnitState)(0),                // 0: com.entwico.rootpuller.fleet.UnitState
-	(JobClass)(0),                 // 1: com.entwico.rootpuller.fleet.JobClass
-	(JobOutcome)(0),               // 2: com.entwico.rootpuller.fleet.JobOutcome
-	(*Executor)(nil),              // 3: com.entwico.rootpuller.fleet.Executor
-	(*Unit)(nil),                  // 4: com.entwico.rootpuller.fleet.Unit
-	(*Deployment)(nil),            // 5: com.entwico.rootpuller.fleet.Deployment
-	(*Worker)(nil),                // 6: com.entwico.rootpuller.fleet.Worker
-	(*Job)(nil),                   // 7: com.entwico.rootpuller.fleet.Job
-	(*JobRecord)(nil),             // 8: com.entwico.rootpuller.fleet.JobRecord
-	(*Event)(nil),                 // 9: com.entwico.rootpuller.fleet.Event
-	(*OutcomeCount)(nil),          // 10: com.entwico.rootpuller.fleet.OutcomeCount
-	(*WorkerStats)(nil),           // 11: com.entwico.rootpuller.fleet.WorkerStats
-	(*FleetState)(nil),            // 12: com.entwico.rootpuller.fleet.FleetState
-	(*GetStateRequest)(nil),       // 13: com.entwico.rootpuller.fleet.GetStateRequest
-	(*GetStateResponse)(nil),      // 14: com.entwico.rootpuller.fleet.GetStateResponse
-	(*WatchStateRequest)(nil),     // 15: com.entwico.rootpuller.fleet.WatchStateRequest
-	(*WatchStateResponse)(nil),    // 16: com.entwico.rootpuller.fleet.WatchStateResponse
-	(*PinUnitRequest)(nil),        // 17: com.entwico.rootpuller.fleet.PinUnitRequest
-	(*PinUnitResponse)(nil),       // 18: com.entwico.rootpuller.fleet.PinUnitResponse
-	(*UnpinUnitRequest)(nil),      // 19: com.entwico.rootpuller.fleet.UnpinUnitRequest
-	(*UnpinUnitResponse)(nil),     // 20: com.entwico.rootpuller.fleet.UnpinUnitResponse
-	(*timestamppb.Timestamp)(nil), // 21: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),   // 22: google.protobuf.Duration
+	(UnitState)(0),                 // 0: com.entwico.rootpuller.fleet.UnitState
+	(JobClass)(0),                  // 1: com.entwico.rootpuller.fleet.JobClass
+	(JobOutcome)(0),                // 2: com.entwico.rootpuller.fleet.JobOutcome
+	(*Executor)(nil),               // 3: com.entwico.rootpuller.fleet.Executor
+	(*Unit)(nil),                   // 4: com.entwico.rootpuller.fleet.Unit
+	(*Deployment)(nil),             // 5: com.entwico.rootpuller.fleet.Deployment
+	(*Worker)(nil),                 // 6: com.entwico.rootpuller.fleet.Worker
+	(*Job)(nil),                    // 7: com.entwico.rootpuller.fleet.Job
+	(*JobRecord)(nil),              // 8: com.entwico.rootpuller.fleet.JobRecord
+	(*Event)(nil),                  // 9: com.entwico.rootpuller.fleet.Event
+	(*OutcomeCount)(nil),           // 10: com.entwico.rootpuller.fleet.OutcomeCount
+	(*WorkerStats)(nil),            // 11: com.entwico.rootpuller.fleet.WorkerStats
+	(*FleetState)(nil),             // 12: com.entwico.rootpuller.fleet.FleetState
+	(*GetStateRequest)(nil),        // 13: com.entwico.rootpuller.fleet.GetStateRequest
+	(*GetStateResponse)(nil),       // 14: com.entwico.rootpuller.fleet.GetStateResponse
+	(*WatchStateRequest)(nil),      // 15: com.entwico.rootpuller.fleet.WatchStateRequest
+	(*WatchStateResponse)(nil),     // 16: com.entwico.rootpuller.fleet.WatchStateResponse
+	(*PinUnitRequest)(nil),         // 17: com.entwico.rootpuller.fleet.PinUnitRequest
+	(*PinUnitResponse)(nil),        // 18: com.entwico.rootpuller.fleet.PinUnitResponse
+	(*UnpinUnitRequest)(nil),       // 19: com.entwico.rootpuller.fleet.UnpinUnitRequest
+	(*UnpinUnitResponse)(nil),      // 20: com.entwico.rootpuller.fleet.UnpinUnitResponse
+	(*SetUnitStandbyRequest)(nil),  // 21: com.entwico.rootpuller.fleet.SetUnitStandbyRequest
+	(*SetUnitStandbyResponse)(nil), // 22: com.entwico.rootpuller.fleet.SetUnitStandbyResponse
+	(*timestamppb.Timestamp)(nil),  // 23: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),    // 24: google.protobuf.Duration
 }
 var file_com_entwico_rootpuller_fleet_fleet_proto_depIdxs = []int32{
-	21, // 0: com.entwico.rootpuller.fleet.Executor.measured_at:type_name -> google.protobuf.Timestamp
+	23, // 0: com.entwico.rootpuller.fleet.Executor.measured_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: com.entwico.rootpuller.fleet.Unit.state:type_name -> com.entwico.rootpuller.fleet.UnitState
-	21, // 2: com.entwico.rootpuller.fleet.Unit.since:type_name -> google.protobuf.Timestamp
-	21, // 3: com.entwico.rootpuller.fleet.Unit.last_used_at:type_name -> google.protobuf.Timestamp
-	21, // 4: com.entwico.rootpuller.fleet.Unit.parks_at:type_name -> google.protobuf.Timestamp
-	22, // 5: com.entwico.rootpuller.fleet.Unit.cold_start_p50:type_name -> google.protobuf.Duration
-	22, // 6: com.entwico.rootpuller.fleet.Unit.cold_start_p95:type_name -> google.protobuf.Duration
-	21, // 7: com.entwico.rootpuller.fleet.Unit.pinned_until:type_name -> google.protobuf.Timestamp
+	23, // 2: com.entwico.rootpuller.fleet.Unit.since:type_name -> google.protobuf.Timestamp
+	23, // 3: com.entwico.rootpuller.fleet.Unit.last_used_at:type_name -> google.protobuf.Timestamp
+	23, // 4: com.entwico.rootpuller.fleet.Unit.parks_at:type_name -> google.protobuf.Timestamp
+	24, // 5: com.entwico.rootpuller.fleet.Unit.cold_start_p50:type_name -> google.protobuf.Duration
+	24, // 6: com.entwico.rootpuller.fleet.Unit.cold_start_p95:type_name -> google.protobuf.Duration
+	23, // 7: com.entwico.rootpuller.fleet.Unit.pinned_until:type_name -> google.protobuf.Timestamp
 	5,  // 8: com.entwico.rootpuller.fleet.Worker.deployments:type_name -> com.entwico.rootpuller.fleet.Deployment
 	1,  // 9: com.entwico.rootpuller.fleet.Job.class:type_name -> com.entwico.rootpuller.fleet.JobClass
-	21, // 10: com.entwico.rootpuller.fleet.Job.enqueued_at:type_name -> google.protobuf.Timestamp
-	21, // 11: com.entwico.rootpuller.fleet.Job.started_at:type_name -> google.protobuf.Timestamp
+	23, // 10: com.entwico.rootpuller.fleet.Job.enqueued_at:type_name -> google.protobuf.Timestamp
+	23, // 11: com.entwico.rootpuller.fleet.Job.started_at:type_name -> google.protobuf.Timestamp
 	1,  // 12: com.entwico.rootpuller.fleet.JobRecord.class:type_name -> com.entwico.rootpuller.fleet.JobClass
-	21, // 13: com.entwico.rootpuller.fleet.JobRecord.enqueued_at:type_name -> google.protobuf.Timestamp
-	21, // 14: com.entwico.rootpuller.fleet.JobRecord.started_at:type_name -> google.protobuf.Timestamp
-	21, // 15: com.entwico.rootpuller.fleet.JobRecord.ended_at:type_name -> google.protobuf.Timestamp
+	23, // 13: com.entwico.rootpuller.fleet.JobRecord.enqueued_at:type_name -> google.protobuf.Timestamp
+	23, // 14: com.entwico.rootpuller.fleet.JobRecord.started_at:type_name -> google.protobuf.Timestamp
+	23, // 15: com.entwico.rootpuller.fleet.JobRecord.ended_at:type_name -> google.protobuf.Timestamp
 	2,  // 16: com.entwico.rootpuller.fleet.JobRecord.outcome:type_name -> com.entwico.rootpuller.fleet.JobOutcome
-	21, // 17: com.entwico.rootpuller.fleet.Event.at:type_name -> google.protobuf.Timestamp
+	23, // 17: com.entwico.rootpuller.fleet.Event.at:type_name -> google.protobuf.Timestamp
 	2,  // 18: com.entwico.rootpuller.fleet.OutcomeCount.outcome:type_name -> com.entwico.rootpuller.fleet.JobOutcome
 	10, // 19: com.entwico.rootpuller.fleet.WorkerStats.outcomes:type_name -> com.entwico.rootpuller.fleet.OutcomeCount
-	22, // 20: com.entwico.rootpuller.fleet.WorkerStats.wait_p50:type_name -> google.protobuf.Duration
-	22, // 21: com.entwico.rootpuller.fleet.WorkerStats.wait_p95:type_name -> google.protobuf.Duration
-	22, // 22: com.entwico.rootpuller.fleet.WorkerStats.run_p50:type_name -> google.protobuf.Duration
-	22, // 23: com.entwico.rootpuller.fleet.WorkerStats.run_p95:type_name -> google.protobuf.Duration
-	21, // 24: com.entwico.rootpuller.fleet.FleetState.at:type_name -> google.protobuf.Timestamp
+	24, // 20: com.entwico.rootpuller.fleet.WorkerStats.wait_p50:type_name -> google.protobuf.Duration
+	24, // 21: com.entwico.rootpuller.fleet.WorkerStats.wait_p95:type_name -> google.protobuf.Duration
+	24, // 22: com.entwico.rootpuller.fleet.WorkerStats.run_p50:type_name -> google.protobuf.Duration
+	24, // 23: com.entwico.rootpuller.fleet.WorkerStats.run_p95:type_name -> google.protobuf.Duration
+	23, // 24: com.entwico.rootpuller.fleet.FleetState.at:type_name -> google.protobuf.Timestamp
 	3,  // 25: com.entwico.rootpuller.fleet.FleetState.executors:type_name -> com.entwico.rootpuller.fleet.Executor
 	4,  // 26: com.entwico.rootpuller.fleet.FleetState.units:type_name -> com.entwico.rootpuller.fleet.Unit
 	6,  // 27: com.entwico.rootpuller.fleet.FleetState.workers:type_name -> com.entwico.rootpuller.fleet.Worker
@@ -1859,22 +1968,25 @@ var file_com_entwico_rootpuller_fleet_fleet_proto_depIdxs = []int32{
 	11, // 32: com.entwico.rootpuller.fleet.FleetState.stats:type_name -> com.entwico.rootpuller.fleet.WorkerStats
 	12, // 33: com.entwico.rootpuller.fleet.GetStateResponse.state:type_name -> com.entwico.rootpuller.fleet.FleetState
 	12, // 34: com.entwico.rootpuller.fleet.WatchStateResponse.state:type_name -> com.entwico.rootpuller.fleet.FleetState
-	22, // 35: com.entwico.rootpuller.fleet.PinUnitRequest.duration:type_name -> google.protobuf.Duration
+	24, // 35: com.entwico.rootpuller.fleet.PinUnitRequest.duration:type_name -> google.protobuf.Duration
 	4,  // 36: com.entwico.rootpuller.fleet.PinUnitResponse.unit:type_name -> com.entwico.rootpuller.fleet.Unit
 	4,  // 37: com.entwico.rootpuller.fleet.UnpinUnitResponse.unit:type_name -> com.entwico.rootpuller.fleet.Unit
-	13, // 38: com.entwico.rootpuller.fleet.FleetService.GetState:input_type -> com.entwico.rootpuller.fleet.GetStateRequest
-	15, // 39: com.entwico.rootpuller.fleet.FleetService.WatchState:input_type -> com.entwico.rootpuller.fleet.WatchStateRequest
-	17, // 40: com.entwico.rootpuller.fleet.FleetService.PinUnit:input_type -> com.entwico.rootpuller.fleet.PinUnitRequest
-	19, // 41: com.entwico.rootpuller.fleet.FleetService.UnpinUnit:input_type -> com.entwico.rootpuller.fleet.UnpinUnitRequest
-	14, // 42: com.entwico.rootpuller.fleet.FleetService.GetState:output_type -> com.entwico.rootpuller.fleet.GetStateResponse
-	16, // 43: com.entwico.rootpuller.fleet.FleetService.WatchState:output_type -> com.entwico.rootpuller.fleet.WatchStateResponse
-	18, // 44: com.entwico.rootpuller.fleet.FleetService.PinUnit:output_type -> com.entwico.rootpuller.fleet.PinUnitResponse
-	20, // 45: com.entwico.rootpuller.fleet.FleetService.UnpinUnit:output_type -> com.entwico.rootpuller.fleet.UnpinUnitResponse
-	42, // [42:46] is the sub-list for method output_type
-	38, // [38:42] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	4,  // 38: com.entwico.rootpuller.fleet.SetUnitStandbyResponse.unit:type_name -> com.entwico.rootpuller.fleet.Unit
+	13, // 39: com.entwico.rootpuller.fleet.FleetService.GetState:input_type -> com.entwico.rootpuller.fleet.GetStateRequest
+	15, // 40: com.entwico.rootpuller.fleet.FleetService.WatchState:input_type -> com.entwico.rootpuller.fleet.WatchStateRequest
+	17, // 41: com.entwico.rootpuller.fleet.FleetService.PinUnit:input_type -> com.entwico.rootpuller.fleet.PinUnitRequest
+	19, // 42: com.entwico.rootpuller.fleet.FleetService.UnpinUnit:input_type -> com.entwico.rootpuller.fleet.UnpinUnitRequest
+	21, // 43: com.entwico.rootpuller.fleet.FleetService.SetUnitStandby:input_type -> com.entwico.rootpuller.fleet.SetUnitStandbyRequest
+	14, // 44: com.entwico.rootpuller.fleet.FleetService.GetState:output_type -> com.entwico.rootpuller.fleet.GetStateResponse
+	16, // 45: com.entwico.rootpuller.fleet.FleetService.WatchState:output_type -> com.entwico.rootpuller.fleet.WatchStateResponse
+	18, // 46: com.entwico.rootpuller.fleet.FleetService.PinUnit:output_type -> com.entwico.rootpuller.fleet.PinUnitResponse
+	20, // 47: com.entwico.rootpuller.fleet.FleetService.UnpinUnit:output_type -> com.entwico.rootpuller.fleet.UnpinUnitResponse
+	22, // 48: com.entwico.rootpuller.fleet.FleetService.SetUnitStandby:output_type -> com.entwico.rootpuller.fleet.SetUnitStandbyResponse
+	44, // [44:49] is the sub-list for method output_type
+	39, // [39:44] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_com_entwico_rootpuller_fleet_fleet_proto_init() }
@@ -1888,7 +2000,7 @@ func file_com_entwico_rootpuller_fleet_fleet_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc), len(file_com_entwico_rootpuller_fleet_fleet_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

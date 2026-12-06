@@ -138,6 +138,9 @@ func TestFleet_WithoutTheScopeIsPermissionDenied(t *testing.T) {
 
 	_, err = svc.UnpinUnit(context.Background(), comfyui)
 	requireCode(t, err, connect.CodePermissionDenied)
+
+	_, err = svc.SetUnitStandby(context.Background(), comfyui, true)
+	requireCode(t, err, connect.CodePermissionDenied)
 }
 
 func TestPinUnit_SendsTheUnitAndDuration(t *testing.T) {
@@ -193,6 +196,56 @@ func TestPinUnit_AnUnknownUnitIsNotFound(t *testing.T) {
 	})
 
 	_, err := svc.PinUnit(context.Background(), "nope", time.Hour)
+	requireCode(t, err, connect.CodeNotFound)
+}
+
+func TestSetUnitStandby_SendsTheUnitAndValue(t *testing.T) {
+	t.Parallel()
+
+	var got []string
+
+	svc := newService(t, &rootpullertest.Fleet{
+		StandbyFunc: func(unit string, standby bool) (fleet.Unit, error) {
+			got = append(got, fmt.Sprintf("%s %t", unit, standby))
+
+			return fleet.Unit{Name: unit, Managed: true, State: fleet.UnitCold, Standby: standby,
+				StandbyWaitReason: "waiting for GPU memory held by retriever"}, nil
+		},
+	})
+
+	u, err := svc.SetUnitStandby(context.Background(), comfyui, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !u.Standby || u.StandbyWaitReason != "waiting for GPU memory held by retriever" {
+		t.Fatalf("unit switched on = %+v", u)
+	}
+
+	u, err = svc.SetUnitStandby(context.Background(), comfyui, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if u.Standby {
+		t.Fatal("unit switched off is still on standby")
+	}
+
+	if want := []string{"comfyui true", "comfyui false"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("calls = %v, want %v", got, want)
+	}
+}
+
+func TestSetUnitStandby_AnUnknownUnitIsNotFound(t *testing.T) {
+	t.Parallel()
+
+	svc := newService(t, &rootpullertest.Fleet{
+		StandbyFunc: func(unit string, _ bool) (fleet.Unit, error) {
+			return fleet.Unit{}, connect.NewError(connect.CodeNotFound, fmt.Errorf("%w: %s", errUnknownUnit, unit))
+		},
+	})
+
+	_, err := svc.SetUnitStandby(context.Background(), "nope", true)
 	requireCode(t, err, connect.CodeNotFound)
 }
 
